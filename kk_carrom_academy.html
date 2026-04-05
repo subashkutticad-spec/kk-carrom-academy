@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KK Carrom">
+<meta name="theme-color" content="#1D9E75">
+<title>KK Carrom Academy</title>
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-dark: #0F6E56;
+    --green-light: #E1F5EE;
+    --green-text: #085041;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --red-text: #A32D2D;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --amber-text: #854F0B;
+    --blue: #378ADD;
+    --blue-light: #E6F1FB;
+    --blue-text: #185FA5;
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-text: #534AB7;
+    --pink-light: #FBEAF0;
+    --pink-text: #993556;
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --text: #1a1a1a;
+    --text2: #666660;
+    --text3: #999994;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.15);
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+
+  /* Header */
+  .header { background: var(--green); color: #fff; padding: 14px 16px 12px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .header-logo { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .header h1 { font-size: 16px; font-weight: 600; line-height: 1.2; }
+  .header p { font-size: 11px; opacity: 0.8; margin-top: 1px; }
+
+  /* Bottom nav */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 0.5px solid var(--border2); display: flex; z-index: 50; padding-bottom: env(safe-area-inset-bottom); }
+  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 8px; border: none; background: transparent; cursor: pointer; font-size: 10px; color: var(--text3); font-family: inherit; }
+  .nav-btn.active { color: var(--green); }
+  .nav-btn svg { width: 22px; height: 22px; }
+  .nav-btn span { font-size: 10px; font-weight: 500; }
+
+  /* Sections */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* Metric cards */
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .metric { background: var(--surface); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow); }
+  .metric .label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .metric .val { font-size: 24px; font-weight: 600; color: var(--text); }
+  .metric .sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* Cards */
+  .card { background: var(--surface); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-active { background: var(--green-light); color: var(--green-text); }
+  .badge-expired { background: var(--red-light); color: var(--red-text); }
+  .badge-expiring { background: var(--amber-light); color: var(--amber-text); }
+  .badge-hourly { background: var(--blue-light); color: var(--blue-text); }
+  .badge-coaching { background: var(--purple-light); color: var(--purple-text); }
+  .badge-tournament { background: var(--pink-light); color: var(--pink-text); }
+
+  /* Alert boxes */
+  .alert { border-radius: var(--radius); padding: 12px; margin-bottom: 8px; }
+  .alert-amber { background: var(--amber-light); border-left: 3px solid var(--amber); }
+  .alert-red { background: var(--red-light); border-left: 3px solid var(--red); }
+  .alert .aname { font-size: 13px; font-weight: 600; }
+  .alert .ainfo { font-size: 12px; margin-top: 3px; }
+  .alert-amber .aname { color: #412402; }
+  .alert-amber .ainfo { color: var(--amber-text); }
+  .alert-red .aname { color: #501313; }
+  .alert-red .ainfo { color: var(--red-text); }
+
+  /* Form */
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; border: 1.5px solid var(--border2); border-radius: var(--radius); padding: 11px 12px;
+    font-size: 15px; background: var(--surface); color: var(--text); font-family: inherit; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--green); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1.5px solid var(--border2); border-radius: var(--radius); padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer; background: transparent; color: var(--text); font-family: inherit; width: 100%; margin-bottom: 8px; }
+  .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-primary:active { background: var(--green-dark); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; margin-bottom: 0; border-radius: 8px; }
+  .btn-danger { color: var(--red); border-color: var(--red); }
+
+  /* Member list items */
+  .member-item { background: var(--surface); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .member-item .mrow1 { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .member-item .mname { font-size: 15px; font-weight: 600; }
+  .member-item .mid { font-size: 11px; color: var(--text3); font-family: monospace; background: var(--surface2); padding: 2px 6px; border-radius: 5px; margin-top: 2px; display: inline-block; }
+  .member-item .mrow2 { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .member-item .mexpiry { font-size: 12px; color: var(--text2); }
+  .member-item .mamt { font-size: 15px; font-weight: 700; color: var(--green); }
+  .member-actions { display: flex; gap: 8px; margin-top: 10px; border-top: 0.5px solid var(--border); padding-top: 10px; }
+
+  /* Revenue item */
+  .rev-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 0.5px solid var(--border); }
+  .rev-item:last-child { border-bottom: none; }
+  .rev-item .rname { font-size: 13px; font-weight: 600; }
+  .rev-item .rtype { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .rev-item .ramt { font-size: 15px; font-weight: 700; color: var(--green); }
+
+  /* Search */
+  .search-wrap { margin-bottom: 14px; position: relative; }
+  .search-wrap input { background: var(--surface); border: 1.5px solid var(--border2); border-radius: var(--radius-lg); padding: 11px 12px 11px 38px; font-size: 14px; width: 100%; font-family: inherit; outline: none; }
+  .search-wrap input:focus { border-color: var(--green); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip { flex-shrink: 0; border: 1.5px solid var(--border2); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 600; background: var(--surface); color: var(--text2); cursor: pointer; font-family: inherit; }
+  .filter-chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* Select styled */
+  .styled-select { border: 1.5px solid var(--border2); border-radius: var(--radius); padding: 9px 12px; font-size: 13px; background: var(--surface); color: var(--text); font-family: inherit; -webkit-appearance: none; appearance: none; cursor: pointer; }
+
+  /* Modal */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: flex-end; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px 16px; width: 100%; max-height: 85vh; overflow-y: auto; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .modal-handle { width: 40px; height: 4px; background: var(--border2); border-radius: 2px; margin: 0 auto 16px; }
+  .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 14px; }
+  .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: #fff; padding: 12px 20px; border-radius: 25px; font-size: 13px; font-weight: 500; z-index: 300; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .toast.show { opacity: 1; }
+
+  /* Section header */
+  .sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .sec-header h2 { font-size: 20px; font-weight: 700; }
+
+  /* Divider label */
+  .divider-label { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 0 10px; }
+
+  .msg-success { color: var(--green-dark); font-size: 13px; font-weight: 500; padding: 8px 0; }
+  .msg-error { color: var(--red-text); font-size: 13px; font-weight: 500; padding: 8px 0; }
+
+  .total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 0; font-size: 15px; font-weight: 700; border-top: 1.5px solid var(--border2); margin-top: 8px; }
+  .total-row span:last-child { color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">KK</div>
+  <div>
+    <h1>KK Carrom Academy</h1>
+    <p>Member &amp; Revenue Management</p>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="sec-dashboard" class="section active">
+  <div class="sec-header"><h2>Dashboard</h2><span id="dash-date" style="font-size:12px;color:var(--text2)"></span></div>
+  <div class="metrics" id="dash-metrics"></div>
+  <div class="card">
+    <div class="card-title">⚠ Expiring soon</div>
+    <div id="dash-expiring"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Recent entries</div>
+    <div id="dash-recent"></div>
+  </div>
+</div>
+
+<!-- Members -->
+<div id="sec-members" class="section">
+  <div class="sec-header"><h2>Members</h2></div>
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="search" id="search-inp" placeholder="Search name, phone, or ID…" oninput="renderMembers()">
+  </div>
+  <div class="filter-bar" id="filter-chips"></div>
+  <div id="members-list"></div>
+</div>
+
+<!-- Add Entry -->
+<div id="sec-add" class="section">
+  <div class="sec-header"><h2>Add Entry</h2></div>
+  <div class="card">
+    <div class="form-group">
+      <label>Full name *</label>
+      <input type="text" id="f-name" placeholder="e.g. Ravi Kumar" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Phone number</label>
+      <input type="tel" id="f-phone" placeholder="9xxxxxxxxx">
+    </div>
+    <div class="form-group">
+      <label>Member type *</label>
+      <select id="f-type" onchange="typeChanged()">
+        <option value="">-- Select type --</option>
+        <option value="Monthly 1500">Monthly membership — ₹1500</option>
+        <option value="Monthly 2500">Monthly membership — ₹2500</option>
+        <option value="15 Days 1500">15-day membership — ₹1500</option>
+        <option value="Hourly 100">Hourly — ₹100/hr</option>
+        <option value="Hourly 150">Hourly — ₹150/hr</option>
+        <option value="Coaching">Coaching</option>
+        <option value="Tournament">Tournament — ₹500</option>
+      </select>
+    </div>
+    <div class="form-group" id="f-hours-group" style="display:none">
+      <label>Hours played</label>
+      <input type="number" id="f-hours" min="1" value="1" oninput="calcAmount()">
+    </div>
+    <div class="form-group" id="f-coaching-group" style="display:none">
+      <label>Coaching fee (₹)</label>
+      <input type="number" id="f-coaching-fee" min="0" placeholder="Enter amount" oninput="calcAmount()">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="f-amount" placeholder="Auto-filled" readonly style="background:var(--surface2)">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Payment mode</label>
+      <select id="f-payment">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Notes (optional)</label>
+      <input type="text" id="f-notes" placeholder="Any notes…">
+    </div>
+    <div id="add-msg"></div>
+    <button class="btn btn-primary" onclick="addMember()">✚ Add Entry</button>
+    <button class="btn" onclick="clearForm()">Clear form</button>
+  </div>
+</div>
+
+<!-- Revenue -->
+<div id="sec-revenue" class="section">
+  <div class="sec-header"><h2>Revenue</h2></div>
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <select class="styled-select" id="rev-period" onchange="renderRevenue()" style="flex:1">
+      <option value="all">All time</option>
+      <option value="today">Today</option>
+      <option value="week">This week</option>
+      <option value="month">This month</option>
+    </select>
+    <select class="styled-select" id="rev-type" onchange="renderRevenue()" style="flex:1">
+      <option value="">All types</option>
+      <option value="Monthly 1500">Monthly ₹1500</option>
+      <option value="Monthly 2500">Monthly ₹2500</option>
+      <option value="15 Days 1500">15 Days</option>
+      <option value="Hourly 100">Hourly ₹100</option>
+      <option value="Hourly 150">Hourly ₹150</option>
+      <option value="Coaching">Coaching</option>
+      <option value="Tournament">Tournament</option>
+    </select>
+  </div>
+  <div class="metrics" id="rev-metrics"></div>
+  <div class="card" id="rev-breakdown"></div>
+  <div class="card">
+    <div class="card-title">Transaction log</div>
+    <div id="rev-log"></div>
+  </div>
+</div>
+
+<!-- Alerts -->
+<div id="sec-alerts" class="section">
+  <div class="sec-header"><h2>Renewal Alerts</h2></div>
+  <div id="alerts-expiring"></div>
+  <div id="alerts-expired"></div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('dashboard')" id="nav-dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('members')" id="nav-members">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Members</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('add')" id="nav-add">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span>Add</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('revenue')" id="nav-revenue">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span>Revenue</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('alerts')" id="nav-alerts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span>Alerts</span>
+  </button>
+</nav>
+
+<!-- Edit Modal -->
+<div class="modal-bg" id="edit-modal" onclick="handleModalBgClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Edit Entry</h3>
+    <div class="form-group"><label>Full name</label><input type="text" id="e-name"></div>
+    <div class="form-group"><label>Phone</label><input type="tel" id="e-phone"></div>
+    <div class="form-group"><label>Payment mode</label>
+      <select id="e-payment">
+        <option value="Cash">Cash</option>
+        <option value="UPI">UPI</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Notes</label><input type="text" id="e-notes"></div>
+    <button class="btn btn-primary" onclick="saveEdit()">Save changes</button>
+    <button class="btn" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let members = [];
+let editId = null;
+let filterStatus = 'all';
+
+const STORAGE_KEY = 'kk_carrom_members';
+
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(members)); } catch(e) {}
+}
+
+function loadData() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) members = JSON.parse(d);
+  } catch(e) { members = []; }
+}
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+function genId(type) {
+  const p = type === 'Coaching' ? 'CCH' : type === 'Tournament' ? 'TRN' : (type||'').startsWith('Hourly') ? 'HLY' : 'MEM';
+  return p + String(Date.now()).slice(-6);
+}
+
+function getExpiry(m) {
+  if (m.type === 'Monthly 1500' || m.type === 'Monthly 2500') {
+    const d = new Date(m.date); d.setDate(d.getDate()+30); return d.toISOString().split('T')[0];
+  }
+  if (m.type === '15 Days 1500') {
+    const d = new Date(m.date); d.setDate(d.getDate()+15); return d.toISOString().split('T')[0];
+  }
+  return null;
+}
+
+function daysLeft(m) {
+  const exp = getExpiry(m); if (!exp) return null;
+  return Math.ceil((new Date(exp) - new Date(today())) / 86400000);
+}
+
+function getStatus(m) {
+  const exp = getExpiry(m);
+  if (!exp) {
+    if ((m.type||'').startsWith('Hourly')) return 'hourly';
+    if (m.type === 'Coaching') return 'coaching';
+    return 'tournament';
+  }
+  const dl = daysLeft(m);
+  if (dl < 0) return 'expired';
+  if (dl <= 7) return 'expiring';
+  return 'active';
+}
+
+function badgeHtml(status) {
+  const map = {active:'Active',expired:'Expired',expiring:'Expiring',hourly:'Hourly',coaching:'Coaching',tournament:'Tournament'};
+  return `<span class="badge badge-${status}">${map[status]||status}</span>`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function typeChanged() {
+  const t = document.getElementById('f-type').value;
+  document.getElementById('f-hours-group').style.display = t.startsWith('Hourly') ? '' : 'none';
+  document.getElementById('f-coaching-group').style.display = t === 'Coaching' ? '' : 'none';
+  calcAmount();
+}
+
+function calcAmount() {
+  const t = document.getElementById('f-type').value;
+  const el = document.getElementById('f-amount');
+  const fixed = {'Monthly 1500':1500,'Monthly 2500':2500,'15 Days 1500':1500,'Tournament':500};
+  if (fixed[t]) { el.value = fixed[t]; return; }
+  if (t === 'Hourly 100') { el.value = (parseInt(document.getElementById('f-hours').value)||1)*100; return; }
+  if (t === 'Hourly 150') { el.value = (parseInt(document.getElementById('f-hours').value)||1)*150; return; }
+  if (t === 'Coaching') { el.value = document.getElementById('f-coaching-fee').value || ''; return; }
+  el.value = '';
+}
+
+function addMember() {
+  const name = document.getElementById('f-name').value.trim();
+  const type = document.getElementById('f-type').value;
+  const date = document.getElementById('f-date').value;
+  const msgEl = document.getElementById('add-msg');
+  if (!name) { msgEl.innerHTML = '<div class="msg-error">Please enter a name.</div>'; return; }
+  if (!type) { msgEl.innerHTML = '<div class="msg-error">Please select a member type.</div>'; return; }
+  if (!date) { msgEl.innerHTML = '<div class="msg-error">Please select a date.</div>'; return; }
+  const amount = parseInt(document.getElementById('f-amount').value) || 0;
+  const m = {
+    id: genId(type), name, phone: document.getElementById('f-phone').value.trim(),
+    type, date, amount, payment: document.getElementById('f-payment').value,
+    notes: document.getElementById('f-notes').value.trim(),
+    hours: type.startsWith('Hourly') ? (parseInt(document.getElementById('f-hours').value)||1) : null,
+    createdAt: new Date().toISOString()
+  };
+  members.unshift(m); saveData(); clearForm();
+  msgEl.innerHTML = `<div class="msg-success">✓ Added! Member ID: <strong>${m.id}</strong></div>`;
+  setTimeout(() => { msgEl.innerHTML = ''; }, 4000);
+  renderAll();
+  showToast('Entry added: ' + m.id);
+}
+
+function clearForm() {
+  ['f-name','f-phone','f-notes','f-coaching-fee'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+  document.getElementById('f-type').value = '';
+  document.getElementById('f-payment').value = 'Cash';
+  document.getElementById('f-hours').value = 1;
+  document.getElementById('f-amount').value = '';
+  document.getElementById('f-date').value = today();
+  document.getElementById('f-hours-group').style.display = 'none';
+  document.getElementById('f-coaching-group').style.display = 'none';
+}
+
+function renderDashboard() {
+  const todayStr = today();
+  document.getElementById('dash-date').textContent = formatDate(todayStr);
+  const total = members.length;
+  const active = members.filter(m => ['active','expiring'].includes(getStatus(m))).length;
+  const revenue = members.reduce((s,m)=>s+(m.amount||0),0);
+  const monthStart = todayStr.slice(0,7)+'-01';
+  const thisMonth = members.filter(m=>m.date>=monthStart).reduce((s,m)=>s+(m.amount||0),0);
+  document.getElementById('dash-metrics').innerHTML = `
+    <div class="metric"><div class="label">Total entries</div><div class="val">${total}</div></div>
+    <div class="metric"><div class="label">Active members</div><div class="val">${active}</div></div>
+    <div class="metric"><div class="label">Total revenue</div><div class="val" style="font-size:18px">₹${revenue.toLocaleString('en-IN')}</div></div>
+    <div class="metric"><div class="label">This month</div><div class="val" style="font-size:18px">₹${thisMonth.toLocaleString('en-IN')}</div><div class="sub">${members.filter(m=>m.date>=monthStart).length} entries</div></div>
+  `;
+  const expiring = members.filter(m => getStatus(m)==='expiring');
+  document.getElementById('dash-expiring').innerHTML = expiring.length
+    ? expiring.map(m=>`<div class="alert alert-amber"><div class="aname">${m.name} <span style="font-family:monospace;font-size:11px;opacity:0.7">${m.id}</span></div><div class="ainfo">${m.type} · Expires ${formatDate(getExpiry(m))} · ${daysLeft(m)} day${daysLeft(m)===1?'':'s'} left</div></div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:8px 0">No memberships expiring soon ✓</div>';
+  const recent = members.slice(0,5);
+  document.getElementById('dash-recent').innerHTML = recent.length
+    ? recent.map(m=>`<div class="rev-item"><div><div class="rname">${m.name}</div><div class="rtype">${m.type} · ${formatDate(m.date)}</div></div><div style="text-align:right"><div class="ramt">₹${(m.amount||0).toLocaleString('en-IN')}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${m.id}</div></div></div>`).join('')
+    : '<div class="empty"><div class="empty-icon">📋</div>No entries yet</div>';
+}
+
+function buildFilterChips() {
+  const statuses = [
+    {key:'all',label:'All'},
+    {key:'active',label:'Active'},
+    {key:'expiring',label:'Expiring'},
+    {key:'expired',label:'Expired'},
+    {key:'hourly',label:'Hourly'},
+    {key:'coaching',label:'Coaching'},
+    {key:'tournament',label:'Tournament'},
+  ];
+  document.getElementById('filter-chips').innerHTML = statuses.map(s=>`<button class="filter-chip ${filterStatus===s.key?'active':''}" onclick="setFilter('${s.key}')">${s.label}</button>`).join('');
+}
+
+function setFilter(f) { filterStatus = f; buildFilterChips(); renderMembers(); }
+
+function renderMembers() {
+  buildFilterChips();
+  const q = (document.getElementById('search-inp').value||'').toLowerCase();
+  let list = members.filter(m => {
+    const s = getStatus(m);
+    const sm = filterStatus === 'all' || s === filterStatus;
+    const qm = !q || m.name.toLowerCase().includes(q) || (m.phone||'').includes(q) || m.id.toLowerCase().includes(q);
+    return sm && qm;
+  });
+  const el = document.getElementById('members-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div>No members found</div>'; return;
+  }
+  el.innerHTML = list.map(m => {
+    const s = getStatus(m), exp = getExpiry(m), dl = daysLeft(m);
+    let expiryHtml = '';
+    if (exp) {
+      const color = dl <= 0 ? 'var(--red)' : dl <= 7 ? 'var(--amber)' : 'var(--text3)';
+      expiryHtml = `<div class="mexpiry">Expires: <span style="color:${color};font-weight:600">${formatDate(exp)}</span>${dl!==null?` (${dl > 0 ? dl+'d left' : Math.abs(dl)+'d ago'})`:''}`;
+    }
+    return `<div class="member-item">
+      <div class="mrow1">
+        <div>
+          <div class="mname">${m.name}</div>
+          <div class="mid">${m.id}</div>
+          ${m.phone ? `<div style="font-size:12px;color:var(--text2);margin-top:3px">📞 ${m.phone}</div>` : ''}
+        </div>
+        <div style="text-align:right">${badgeHtml(s)}</div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin:4px 0">${m.type}${m.hours?` · ${m.hours} hr${m.hours>1?'s':''}`:''}</div>
+      ${expiryHtml}
+      <div class="mrow2">
+        <div style="font-size:12px;color:var(--text2)">${m.payment||'Cash'} · ${formatDate(m.date)}</div>
+        <div class="mamt">₹${(m.amount||0).toLocaleString('en-IN')}</div>
+      </div>
+      ${m.notes ? `<div style="font-size:12px;color:var(--text3);margin-top:6px;font-style:italic">📝 ${m.notes}</div>` : ''}
+      <div class="member-actions">
+        <button class="btn btn-sm" onclick="openEdit('${m.id}')" style="flex:1">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteMember('${m.id}')" style="flex:1">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRevenue() {
+  const period = document.getElementById('rev-period').value;
+  const rtype = document.getElementById('rev-type').value;
+  const todayStr = today();
+  const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate()-7);
+  const weekAgoStr = weekAgo.toISOString().split('T')[0];
+  const monthStart = todayStr.slice(0,7)+'-01';
+  let list = members.filter(m => {
+    const tMatch = !rtype || m.type === rtype;
+    let pMatch = true;
+    if (period === 'today') pMatch = m.date === todayStr;
+    else if (period === 'week') pMatch = m.date >= weekAgoStr;
+    else if (period === 'month') pMatch = m.date >= monthStart;
+    return tMatch && pMatch;
+  });
+  const total = list.reduce((s,m)=>s+(m.amount||0),0);
+  const memRev = list.filter(m=>m.type.startsWith('Monthly')||m.type==='15 Days 1500').reduce((s,m)=>s+(m.amount||0),0);
+  const hrRev = list.filter(m=>m.type.startsWith('Hourly')||m.type==='Coaching').reduce((s,m)=>s+(m.amount||0),0);
+  const tRev = list.filter(m=>m.type==='Tournament').reduce((s,m)=>s+(m.amount||0),0);
+  document.getElementById('rev-metrics').innerHTML = `
+    <div class="metric"><div class="label">Total</div><div class="val" style="font-size:20px">₹${total.toLocaleString('en-IN')}</div><div class="sub">${list.length} entries</div></div>
+    <div class="metric"><div class="label">Memberships</div><div class="val" style="font-size:20px">₹${memRev.toLocaleString('en-IN')}</div></div>
+    <div class="metric"><div class="label">Hourly/Coaching</div><div class="val" style="font-size:20px">₹${hrRev.toLocaleString('en-IN')}</div></div>
+    <div class="metric"><div class="label">Tournaments</div><div class="val" style="font-size:20px">₹${tRev.toLocaleString('en-IN')}</div></div>
+  `;
+  const byType = {};
+  const byTypeCount = {};
+  list.forEach(m => {
+    byType[m.type] = (byType[m.type]||0) + (m.amount||0);
+    byTypeCount[m.type] = (byTypeCount[m.type]||0) + 1;
+  });
+  const breakEl = document.getElementById('rev-breakdown');
+  if (!Object.keys(byType).length) { breakEl.innerHTML = '<div class="card-title">Breakdown</div><div style="color:var(--text3);font-size:13px">No data for selected period</div>'; }
+  else {
+    breakEl.innerHTML = '<div class="card-title">Breakdown by type</div>' +
+      Object.entries(byType).map(([t,a])=>`<div class="rev-item"><div><div class="rname">${t}</div><div class="rtype">${byTypeCount[t]} entr${byTypeCount[t]===1?'y':'ies'}</div></div><div class="ramt">₹${a.toLocaleString('en-IN')}</div></div>`).join('') +
+      `<div class="total-row"><span>Total</span><span>₹${total.toLocaleString('en-IN')}</span></div>`;
+  }
+  const logEl = document.getElementById('rev-log');
+  logEl.innerHTML = list.length
+    ? list.slice(0,50).map(m=>`<div class="rev-item"><div><div class="rname">${m.name}</div><div class="rtype">${m.type} · ${formatDate(m.date)} · ${m.payment||'Cash'} <span style="font-family:monospace;font-size:10px;color:var(--text3)">${m.id}</span></div></div><div class="ramt">₹${(m.amount||0).toLocaleString('en-IN')}</div></div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:8px 0">No transactions found</div>';
+}
+
+function renderAlerts() {
+  const expiring = members.filter(m => getStatus(m)==='expiring').sort((a,b)=>daysLeft(a)-daysLeft(b));
+  const expired = members.filter(m => getStatus(m)==='expired').sort((a,b)=>new Date(getExpiry(b))-new Date(getExpiry(a)));
+  document.getElementById('alerts-expiring').innerHTML = expiring.length
+    ? `<div class="divider-label">⚠ Expiring soon (${expiring.length})</div>` + expiring.map(m=>`<div class="alert alert-amber"><div class="aname">${m.name} <span style="font-family:monospace;font-size:11px">${m.id}</span>${m.phone?` · 📞 ${m.phone}`:''}</div><div class="ainfo">${m.type} · Expires ${formatDate(getExpiry(m))} · ${daysLeft(m)} day${daysLeft(m)===1?'':'s'} remaining</div></div>`).join('')
+    : '<div class="card"><div style="color:var(--green);font-size:13px;font-weight:600">✓ No memberships expiring in the next 7 days</div></div>';
+  document.getElementById('alerts-expired').innerHTML = expired.length
+    ? `<div class="divider-label">✗ Expired (${expired.length})</div>` + expired.map(m=>`<div class="alert alert-red"><div class="aname">${m.name} <span style="font-family:monospace;font-size:11px">${m.id}</span>${m.phone?` · 📞 ${m.phone}`:''}</div><div class="ainfo">${m.type} · Expired ${formatDate(getExpiry(m))} · ${Math.abs(daysLeft(m))} days ago</div></div>`).join('')
+    : '';
+}
+
+function openEdit(id) {
+  editId = id;
+  const m = members.find(x=>x.id===id); if (!m) return;
+  document.getElementById('e-name').value = m.name;
+  document.getElementById('e-phone').value = m.phone||'';
+  document.getElementById('e-payment').value = m.payment||'Cash';
+  document.getElementById('e-notes').value = m.notes||'';
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('edit-modal').classList.remove('open'); editId=null; }
+
+function handleModalBgClick(e) { if (e.target.classList.contains('modal-bg')) closeModal(); }
+
+function saveEdit() {
+  const m = members.find(x=>x.id===editId); if (!m) return;
+  m.name = document.getElementById('e-name').value.trim()||m.name;
+  m.phone = document.getElementById('e-phone').value.trim();
+  m.payment = document.getElementById('e-payment').value;
+  m.notes = document.getElementById('e-notes').value.trim();
+  saveData(); closeModal(); renderAll(); showToast('Entry updated');
+}
+
+function deleteMember(id) {
+  if (!confirm('Delete this entry? This cannot be undone.')) return;
+  members = members.filter(x=>x.id!==id); saveData(); renderAll(); showToast('Entry deleted');
+}
+
+function renderAll() {
+  renderDashboard(); renderMembers(); renderRevenue(); renderAlerts();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+}
+
+// Init
+document.getElementById('f-date').value = today();
+buildFilterChips();
+loadData();
+renderAll();
+</script>
+</body>
+</html>
